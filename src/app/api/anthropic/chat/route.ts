@@ -1,10 +1,11 @@
 import { anthropic } from "@ai-sdk/anthropic";
 import { convertToCoreMessages, streamText } from "ai";
-
-export const runtime = "edge";
+import { readJsonBody } from "../../../../lib/readJsonBody.ts";
 
 export async function POST(req: Request) {
-  const { messages } = await req.json();
+  const body = await readJsonBody(req);
+  if (!body.ok) return body.response;
+  const { messages } = body.data ?? {};
   const result = await streamText({
     model: anthropic("claude-3-5-sonnet-20240620"),
     messages: convertToCoreMessages(messages),
