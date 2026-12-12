@@ -1,11 +1,22 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import OpenAI from "openai";
+import {
+  BodyTooLargeError,
+  payloadTooLargeResponse,
+  readJsonBody,
+} from "@/lib/readJsonBody";
 
 const openai = new OpenAI();
 
 export async function POST(req: Request) {
-  const body = await req.json();
+  let body;
+  try {
+    body = await readJsonBody<{ audio: string }>(req);
+  } catch (error) {
+    if (error instanceof BodyTooLargeError) return payloadTooLargeResponse();
+    throw error;
+  }
 
   const base64Audio = body.audio;
 

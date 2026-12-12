@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import Replicate from "replicate";
+import {
+  BodyTooLargeError,
+  payloadTooLargeResponse,
+  readJsonBody,
+} from "@/lib/readJsonBody";
 
 const replicate = new Replicate({
   auth: process.env.REPLICATE_API_TOKEN,
@@ -12,7 +17,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const { prompt } = await request.json();
+  let prompt;
+  try {
+    ({ prompt } = await readJsonBody<{ prompt: string }>(request));
+  } catch (error) {
+    if (error instanceof BodyTooLargeError) return payloadTooLargeResponse();
+    throw error;
+  }
 
   try {
     const output = await replicate.run(
