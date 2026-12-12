@@ -1,10 +1,11 @@
 import { openai } from "@ai-sdk/openai";
 import { convertToCoreMessages, streamText } from "ai";
-
-export const runtime = "edge";
+import { readJsonBody } from "../../../../lib/readJsonBody.ts";
 
 export async function POST(req: Request) {
-  const { messages } = await req.json();
+  const body = await readJsonBody(req);
+  if (!body.ok) return body.response;
+  const { messages } = body.data ?? {};
   const result = await streamText({
     model: openai("gpt-4o"),
     messages: convertToCoreMessages(messages),

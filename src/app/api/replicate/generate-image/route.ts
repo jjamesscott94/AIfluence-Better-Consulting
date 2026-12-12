@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import Replicate from "replicate";
+import { readJsonBody } from "../../../../lib/readJsonBody.ts";
 
 const replicate = new Replicate({
   auth: process.env.REPLICATE_API_TOKEN,
@@ -12,7 +13,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const { prompt } = await request.json();
+  const body = await readJsonBody(request);
+  if (!body.ok) return body.response;
+  const { prompt } = body.data ?? {};
 
   try {
     const output = await replicate.run(
