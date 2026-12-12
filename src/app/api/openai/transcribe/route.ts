@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import OpenAI from "openai";
+import { readJsonBody } from "../../../../lib/readJsonBody.js";
 
 const openai = new OpenAI();
 
 export async function POST(req: Request) {
-  const body = await req.json();
+  const body = await readJsonBody(req);
+  if (!body.ok) return body.response;
 
-  const base64Audio = body.audio;
+  const base64Audio = body.data.audio;
 
   // Convert the base64 audio data to a Buffer
   const audio = Buffer.from(base64Audio, "base64");
